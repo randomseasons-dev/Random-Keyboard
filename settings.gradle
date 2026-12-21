@@ -1,0 +1,3 @@
+rootProject.name = 'RandomKeyboard'
+include ':app'
+include ':tools:make-emoji-keys'

@@ -313,6 +313,12 @@
     <string name="localized_number_row_summary">Prefer localized over latin numbers</string>
     <!-- Title of the setting to enable number row hints -->
     <string name="number_row_hints">Show hints on number row</string>
+    <!-- Option for the height of the number row, relative to a letter row -->
+    <string name="number_row_height">Number row height</string>
+    <!-- Option to always show lower case letters on the keys -->
+    <string name="lowercase_key_labels">Always show lower case letters</string>
+    <!-- Description for lowercase_key_labels -->
+    <string name="lowercase_key_labels_summary">Keys keep showing lower case letters when shift is on. Typed letters are still capitals.</string>
     <!-- Title of the setting to save subtype per app -->
     <string name="save_subtype_per_app">Remember language per app</string>
     <!-- Title of the setting to show key hints -->

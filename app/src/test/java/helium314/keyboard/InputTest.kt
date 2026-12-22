@@ -14,6 +14,11 @@ import org.robolectric.shadows.ShadowLooper
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import androidx.core.content.edit
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
+import kotlin.math.abs
 
 // todo: expand with swipe & touch stuff
 @RunWith(RobolectricTestRunner::class)
@@ -83,6 +88,28 @@ class InputTest {
         touchKey('f'.code, MotionEvent.ACTION_UP)
         assertEquals("f", ShadowInputMethodService.text)
         assertEquals(KeyboardElement.ALPHABET_SHIFT_LOCKED, keyboardSwitcher.keyboard?.mId?.element)
+    }
+
+    // phone-sized screen (like the Honor 400 Pro), so the keyboard height is not capped by the small default test screen
+    @Config(qualifiers = "w393dp-h873dp-xxhdpi")
+    @Test fun shortNumberRow() {
+        fun pitches(height: Float): Pair<Int, Int> {
+            latinIME.prefs().edit { putBoolean(Settings.PREF_SHOW_NUMBER_ROW, true); putFloat(Settings.PREF_NUMBER_ROW_HEIGHT, height) }
+            // same path as on the phone: a changed setting reloads the theme, settings and keyboards
+            keyboardSwitcher.setThemeNeedsReload()
+            keyboardSwitcher.updateKeyboardTheme(latinIME)
+            keyboardSwitcher.reloadMainKeyboard()
+            val kb = keyboardSwitcher.keyboard!!
+            val one = kb.getKey('1'.code)!!; val q = kb.getKey('q'.code)!!; val a = kb.getKey('a'.code)!!
+            println("number row $height: 1 y=${one.y} h=${one.height}, q y=${q.y} h=${q.height}, a y=${a.y}, keyboard h=${kb.mOccupiedHeight}")
+            return (q.y - one.y) to (a.y - q.y)
+        }
+        val (fullNumber, fullLetter) = pitches(1f)
+        assertTrue(abs(fullNumber - fullLetter) <= 1)
+        val (halfNumber, halfLetter) = pitches(0.5f)
+        assertTrue(abs(halfLetter - fullLetter) <= 2, "letter rows keep their size: $halfLetter vs $fullLetter")
+        assertTrue(abs(halfNumber - halfLetter / 2) <= 2, "number row is half a letter row: $halfNumber vs $halfLetter")
+        latinIME.prefs().edit { remove(Settings.PREF_SHOW_NUMBER_ROW); remove(Settings.PREF_NUMBER_ROW_HEIGHT) }
     }
 
     private fun touchKey(code: Int, action: Int, eventTime: Long = 0L) {

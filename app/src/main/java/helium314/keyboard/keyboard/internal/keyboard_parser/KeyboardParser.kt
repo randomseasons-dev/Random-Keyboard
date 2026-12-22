@@ -66,10 +66,10 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (params.mId.element.isBottomRow) {
             heightRescale = 4f
             // to have same height as alpha keyboard we act as if we had the default number of rows
-            val virtualRows = if (Settings.getValues().mShowsNumberRow) 5 else 4 // determine from Settings, because it's not actually in params for bottom rows
+            val virtualRows = if (Settings.getValues().mShowsNumberRow) 4f + Settings.getValues().mNumberRowHeight else 4f // determine from Settings, because it's not actually in params for bottom rows
             // params rescale is not perfect, especially mTopPadding may cause 1 pixel offsets because it's already been converted to int once
-            params.mOccupiedHeight /= virtualRows
-            params.mBaseHeight /= virtualRows
+            params.mOccupiedHeight = (params.mOccupiedHeight / virtualRows).toInt()
+            params.mBaseHeight = (params.mBaseHeight / virtualRows).toInt()
             params.mTopPadding = (params.mTopPadding.toDouble() / virtualRows).roundToInt()
         } else {
             // rescale height if we have anything but the usual 4 rows
@@ -78,10 +78,25 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (heightRescale != 1f) {
             keysInRows.forEach { row -> row.forEach { it.mHeight *= heightRescale } }
         }
+        // shorter number row: it gets mNumberRowHeight of a letter row, total height stays the same
+        val numberRowHeight = Settings.getValues().mNumberRowHeight
+        if (!params.mId.element.isBottomRow && params.mId.element.isAlphaOrSymbol && params.mId.numberRowEnabled
+                && numberRowHeight != 1f && keysInRows.size > 1) {
+            val n = keysInRows.size
+            val letterRowScale = n / (n - 1 + numberRowHeight)
+            keysInRows.forEachIndexed { i, row ->
+                row.forEach { it.mHeight *= if (i == 0) letterRowScale * numberRowHeight else letterRowScale }
+            }
+        }
         // rescale without changing keyboard height
         if (params.mId.element.takesFunctionalKeys) {
             val bottomRowScale = Settings.getValues().mBottomRowScale
-            val otherRowScale = (keysInRows.size - bottomRowScale) / (keysInRows.size - 1)
+            // rows may have different heights (short number row)
+            var totalHeight = 0f
+            keysInRows.forEach { totalHeight += it.firstOrNull()?.mHeight ?: 0f }
+            val bottomHeight = keysInRows.last().firstOrNull()?.mHeight ?: 0f
+            val otherRowScale = if (totalHeight > bottomHeight) (totalHeight - bottomHeight * bottomRowScale) / (totalHeight - bottomHeight)
+                else (keysInRows.size - bottomRowScale) / (keysInRows.size - 1)
             keysInRows.forEachIndexed { i, row ->
                 row.forEach { it.mHeight *= if (i == keysInRows.lastIndex) bottomRowScale else otherRowScale }
             }

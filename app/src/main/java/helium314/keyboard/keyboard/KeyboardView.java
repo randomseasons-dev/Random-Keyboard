@@ -76,6 +76,7 @@ public class KeyboardView extends View {
     // TODO: Consider having a dummy keyboard object to make this @NonNull
     @Nullable
     private Keyboard mKeyboard;
+    private boolean mLowercaseKeyLabels;
     @NonNull
     private final KeyDrawParams mKeyDrawParams = new KeyDrawParams();
 
@@ -196,6 +197,7 @@ public class KeyboardView extends View {
                 ? (Settings.getValues().mEmojiKeyFit ? 1 : Settings.getValues().mFontSizeMultiplierEmoji)
                 : Settings.getValues().mFontSizeMultiplier;
         mHintFontSizeMultiplier = Settings.getValues().mHintFontSizeMultiplier;
+        mLowercaseKeyLabels = Settings.getValues().mLowercaseKeyLabels;
     }
 
     /**
@@ -388,7 +390,11 @@ public class KeyboardView extends View {
                 : key.getIcon(keyboard.mIconsSet, params.mAnimAlpha);
         float labelX = centerX;
         float labelBaseline = centerY;
-        final String label = key.getLabel();
+        String label = key.getLabel();
+        // cosmetic only: show letters in lower case even when shifted, typed text is not affected
+        if (label != null && mLowercaseKeyLabels && keyboard != null && keyboard.mId.getElement().isAlphabetShifted()
+                && label.codePointCount(0, label.length()) == 1 && Character.isLetter(label.codePointAt(0)))
+            label = label.toLowerCase(java.util.Locale.ROOT);
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
             paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);

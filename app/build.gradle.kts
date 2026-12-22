@@ -20,8 +20,8 @@ android {
         applicationId = "com.randomseasons.randomkeyboard"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10001 // must stay above HeliBoard's codes, AppUpgrade compares against them
-        versionName = "0.1"
+        versionCode = 10002 // must stay above HeliBoard's codes, AppUpgrade compares against them
+        versionName = "0.2"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("arm64-v8a"))

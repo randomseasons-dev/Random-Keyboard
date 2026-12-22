@@ -85,6 +85,7 @@ fun AppearanceScreen(
         Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX,
         Settings.PREF_SIDE_PADDING_SCALE_PREFIX,
         Settings.PREF_SPACE_BAR_TEXT,
+        Settings.PREF_LOWERCASE_KEY_LABELS,
         SettingsWithoutKey.CUSTOM_FONT,
         Settings.PREF_FONT_SCALE,
         if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)) Settings.PREF_HINT_FONT_SCALE else null,
@@ -193,6 +194,9 @@ fun createAppearanceSettings(context: Context) = listOf(
                 isNight = true,
                 default = Defaults.PREF_THEME_COLORS_NIGHT
             )
+    },
+    Setting(context, Settings.PREF_LOWERCASE_KEY_LABELS, R.string.lowercase_key_labels, R.string.lowercase_key_labels_summary) {
+        SwitchPreference(it, Defaults.PREF_LOWERCASE_KEY_LABELS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_THEME_KEY_BORDERS, R.string.key_borders) {
         SwitchPreference(it, Defaults.PREF_THEME_KEY_BORDERS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

@@ -72,6 +72,8 @@ public class SettingsValues {
     public final boolean mShowsNumberRowInSymbols;
     public final boolean mLocalizedNumberRow;
     public final boolean mShowNumberRowHints;
+    public final float mNumberRowHeight;
+    public final boolean mLowercaseKeyLabels;
     public final boolean mShowsHints;
     public final boolean mShowsPopupHints;
     public final boolean mShowTldPopupKeys;
@@ -209,6 +211,8 @@ public class SettingsValues {
         mShowsNumberRowInSymbols = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, Defaults.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS);
         mLocalizedNumberRow = SubtypeUtilsKt.getHasLocalizedNumberRow(selectedSubtype, prefs);
         mShowNumberRowHints = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_HINTS, Defaults.PREF_SHOW_NUMBER_ROW_HINTS);
+        mNumberRowHeight = Math.max(0.5f, Math.min(1f, prefs.getFloat(Settings.PREF_NUMBER_ROW_HEIGHT, Defaults.PREF_NUMBER_ROW_HEIGHT)));
+        mLowercaseKeyLabels = prefs.getBoolean(Settings.PREF_LOWERCASE_KEY_LABELS, Defaults.PREF_LOWERCASE_KEY_LABELS);
         mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS);
         mShowsPopupHints = prefs.getBoolean(Settings.PREF_SHOW_POPUP_HINTS, Defaults.PREF_SHOW_POPUP_HINTS);
         mShowTldPopupKeys = prefs.getBoolean(Settings.PREF_SHOW_TLD_POPUP_KEYS, Defaults.PREF_SHOW_TLD_POPUP_KEYS);
